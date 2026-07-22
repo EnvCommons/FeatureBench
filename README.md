@@ -51,11 +51,12 @@ Source: [LiberCoders/FeatureBench](https://huggingface.co/datasets/LiberCoders/F
 | `str_replace` | Replace a unique string in a file with another string |
 | `view` | View file contents or directory listings |
 | `create_file` | Create a new file with specified content |
-| `submit` | Submit the solution — restores test files, runs pytest, returns reward |
+
+Grading uses a hidden `@terminal` tool: when the agent has implemented the feature and replies with a plain message (no tool call), the environment restores the test files, applies the test patch, and runs the FAIL_TO_PASS and PASS_TO_PASS suites. Reward is 1.0 iff both pass. The assistant message text itself is not graded.
 
 ## Time Horizon
 
-Multi-turn. Agents explore the repository, read code, implement the feature across one or more files, and submit. Typical tasks may involve 10–50+ tool calls depending on complexity.
+Multi-turn. Agents explore the repository, read code, implement the feature across one or more files, and finish with a plain-text reply. Typical tasks may involve 10–50+ tool calls depending on complexity.
 
 ## Environment Difficulty
 

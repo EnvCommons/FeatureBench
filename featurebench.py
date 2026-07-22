@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 from openreward import AsyncOpenReward, SandboxSettings
-from openreward.environments import Environment, Server, tool
+from openreward.environments import Environment, Server, terminal, tool
 from openreward.environments.types import Blocks, JSONObject, TextBlock, ToolOutput
 from pydantic import BaseModel, Field
 
@@ -232,7 +232,9 @@ class FeatureBench(Environment):
             f"before this feature was implemented. Your task is to implement the requested "
             f"feature so that the test suite passes.\n\n"
             f"Use the available tools to explore the codebase, understand the architecture, "
-            f"make edits, and then call `submit` when you are done.\n\n"
+            f"and make edits. When you have implemented the feature, reply with an ordinary "
+            f"message (no tool call) to finish. The environment will then restore the test "
+            f"files, run the test suite, and score you.\n\n"
             f"Do NOT modify or create test files — only implement the feature in the source code."
         )
         return [TextBlock(text=text)]
@@ -336,9 +338,14 @@ class FeatureBench(Environment):
         s = output if output else f"Successfully created {input.path}"
         return _text_output(f"{s}\nExit code: {exit_code}")
 
+    @terminal
     @tool
     async def submit(self) -> ToolOutput:
-        """Submit your solution. Restores test files, runs the test suite, and scores."""
+        """Grade the sandbox state (assistant message is discarded).
+
+        Restores the test files (undoes any agent modifications) and runs the
+        FAIL_TO_PASS and PASS_TO_PASS test suites; reward is 1.0 iff both pass.
+        """
         test_cmd = self.settings.test_cmd
         timeout_one = self.settings.timeout_one
         timeout_run = self.settings.timeout_run
